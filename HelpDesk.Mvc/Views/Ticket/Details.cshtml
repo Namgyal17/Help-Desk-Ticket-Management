@@ -1,0 +1,95 @@
+@model HelpDesk.Mvc.Models.Ticket
+
+@{
+    ViewData["Title"] = "Ticket Details";
+}
+
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Tickets</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Ticket Details</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+            <!-- Header -->
+            <div class="bg-primary text-white p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-uppercase small fw-bold opacity-75">Ticket #@Model.Id</span>
+                        <h2 class="h3 fw-bold mb-0 mt-1">@Model.Title</h2>
+                    </div>
+                    <div>
+                        @if (Model.Status.Equals("Closed", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <span class="badge bg-success-light text-success border border-success px-3 py-2 rounded-pill">Closed</span>
+                        }
+                        else if (Model.Status.Equals("In Progress", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <span class="badge bg-warning-light text-warning-dark border border-warning px-3 py-2 rounded-pill" style="background-color: #fef9c3; color: #854d0e;">In Progress</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary-light text-dark border border-secondary px-3 py-2 rounded-pill" style="background-color: #e5e7eb;">Open</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="card-body p-4">
+                <!-- Metadata Grid -->
+                <div class="row g-3 mb-4 p-3 bg-light rounded-3">
+                    <div class="col-6 col-sm-3">
+                        <span class="text-muted small text-uppercase d-block mb-1">Priority</span>
+                        @if (Model.Priority.Equals("High", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <span class="badge bg-danger rounded-pill px-2.5 py-1.5">High</span>
+                        }
+                        else if (Model.Priority.Equals("Medium", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <span class="badge bg-warning text-dark rounded-pill px-2.5 py-1.5">Medium</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-info text-dark rounded-pill px-2.5 py-1.5">Low</span>
+                        }
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <span class="text-muted small text-uppercase d-block mb-1">Raised By</span>
+                        <span class="fw-bold text-dark">@Model.RaisedBy</span>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <span class="text-muted small text-uppercase d-block mb-1">Created Date</span>
+                        <span class="fw-bold text-dark">@Model.CreatedDate.ToString("F")</span>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="mb-4">
+                    <h5 class="fw-bold text-dark border-bottom pb-2">Description</h5>
+                    <p class="text-muted whitespace-pre-line" style="line-height: 1.6;">@Model.Description</p>
+                </div>
+            </div>
+
+            <!-- Footer Action Bar -->
+            <div class="card-footer bg-light p-3 border-0 d-flex justify-content-between align-items-center">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    &larr; Back to List
+                </a>
+                <div class="d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-secondary px-4">
+                        Edit Ticket
+                    </a>
+                    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Are you sure you want to delete this ticket?');" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-danger px-4">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

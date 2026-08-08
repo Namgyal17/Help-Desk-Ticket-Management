@@ -1,0 +1,124 @@
+@model IEnumerable<HelpDesk.Mvc.Models.Ticket>
+
+@{
+    ViewData["Title"] = "Tickets List";
+    var selectedStatus = ViewBag.SelectedStatus as string ?? "";
+}
+
+<div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+        <h1 class="h3 mb-1 text-dark fw-bold">Support Tickets</h1>
+        <p class="text-muted mb-0">Browse and filter support requests submitted by employees.</p>
+    </div>
+    <div class="col-md-6 text-md-end mt-3 mt-md-0">
+        <a asp-action="Create" class="btn btn-primary fw-semibold shadow-sm">
+            ➕ Raise New Ticket
+        </a>
+    </div>
+</div>
+
+<!-- Filter Toolbar -->
+<div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body p-3">
+        <form method="get" asp-action="Index" class="row align-items-center g-3">
+            <div class="col-md-4 col-lg-3">
+                <label for="statusFilter" class="form-label fw-bold text-muted small text-uppercase mb-1">Filter by Status</label>
+                <select name="status" id="statusFilter" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Statuses</option>
+                    <!option value="Open" @(selectedStatus == "Open" ? "selected" : "")>Open</!option>
+                    <!option value="In Progress" @(selectedStatus == "In Progress" ? "selected" : "")>In Progress</!option>
+                    <!option value="Closed" @(selectedStatus == "Closed" ? "selected" : "")>Closed</!option>
+                </select>
+            </div>
+            <div class="col-md-3 align-self-end">
+                @if (!string.IsNullOrEmpty(selectedStatus))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Clear Filter</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tickets Table -->
+<div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-uppercase fs-7 fw-bold text-muted">
+                <tr>
+                    <th scope="col" class="ps-4">ID</th>
+                    <th scope="col">Title</th>
+                    <th scope="col">Priority</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Raised By</th>
+                    <th scope="col">Created Date</th>
+                    <th scope="col" class="pe-4 text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <span class="fs-2 d-block mb-2">🔍</span>
+                            No tickets found matching the selected criteria.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var ticket in Model)
+                    {
+                        <tr>
+                            <td class="ps-4 fw-bold text-muted">#@ticket.Id</td>
+                            <td>
+                                <div class="fw-semibold text-dark">@ticket.Title</div>
+                                <div class="text-muted small text-truncate" style="max-width: 250px;">@ticket.Description</div>
+                            </td>
+                            <td>
+                                @if (ticket.Priority.Equals("High", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <span class="badge bg-danger px-2.5 py-1.5 rounded-pill fs-9">High</span>
+                                }
+                                else if (ticket.Priority.Equals("Medium", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <span class="badge bg-warning text-dark px-2.5 py-1.5 rounded-pill fs-9">Medium</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-info text-dark px-2.5 py-1.5 rounded-pill fs-9">Low</span>
+                                }
+                            </td>
+                            <td>
+                                @if (ticket.Status.Equals("Closed", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <span class="badge bg-success px-2.5 py-1.5 rounded-pill fs-9">Closed</span>
+                                }
+                                else if (ticket.Status.Equals("In Progress", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <span class="badge bg-warning text-dark px-2.5 py-1.5 rounded-pill fs-9">In Progress</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary px-2.5 py-1.5 rounded-pill fs-9">Open</span>
+                                }
+                            </td>
+                            <td class="text-muted">@ticket.RaisedBy</td>
+                            <td class="text-muted small">@ticket.CreatedDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="pe-4 text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-action="Details" asp-route-id="@ticket.Id" class="btn btn-outline-primary btn-sm">Details</a>
+                                    <a asp-action="Edit" asp-route-id="@ticket.Id" class="btn btn-outline-secondary btn-sm">Edit</a>
+                                    <form asp-action="Delete" asp-route-id="@ticket.Id" method="post" onsubmit="return confirm('Are you sure you want to delete this ticket?');" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
