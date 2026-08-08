@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="../build/HelpDesk.Api.props" />
-</Project>
